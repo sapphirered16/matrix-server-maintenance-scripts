@@ -1,0 +1,14 @@
+# Matrix Server Maintenance Cron Jobs
+# Place this in /etc/cron.d/matrix-maintenance or add to crontab
+
+# Daily at 2 AM: Clean up old media files
+0 2 * * * root /home/matrix/matrix-server-maintenance-scripts/matrix_maintenance.sh --access-token ${MATRIX_ACCESS_TOKEN} cleanup-media >> /var/log/matrix-maintenance.log 2>&1
+
+# Weekly on Sunday at 3 AM: Database cleanup and backup
+0 3 * * 0 root /home/matrix/matrix-server-maintenance-scripts/matrix_maintenance.sh --access-token ${MATRIX_ACCESS_TOKEN} backup-db cleanup-db >> /var/log/matrix-maintenance.log 2>&1
+
+# Monthly on the 1st at 4 AM: Full maintenance cycle
+0 4 1 * * root /home/matrix/matrix-server-maintenance-scripts/matrix_maintenance.sh --access-token ${MATRIX_ACCESS_TOKEN} all >> /var/log/matrix-maintenance.log 2>&1
+
+# Bi-weekly (twice a month) at 5 AM: Purge old remote media
+0 5 7,21 * * root /home/matrix/matrix-server-maintenance-scripts/purge_remote_images.py --server-url ${MATRIX_SERVER_URL} --access-token ${MATRIX_ACCESS_TOKEN} --days-old 90 >> /var/log/matrix-maintenance.log 2>&1

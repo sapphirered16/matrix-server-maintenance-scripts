@@ -1,0 +1,39 @@
+# Matrix Server Maintenance Configuration Example
+
+# This is an example configuration file for the maintenance scripts.
+# Copy this file to 'config.ini' and modify with your server settings.
+
+[server]
+# Your Matrix server URL (without trailing slash)
+url = https://your-matrix-server.com
+
+# Admin access token
+access_token = YOUR_ADMIN_ACCESS_TOKEN_HERE
+
+# Port for the Matrix server API (usually 8008 for Synapse)
+port = 8008
+
+[maintenance]
+# Number of days after which to purge remote media
+media_retention_days = 90
+
+# Number of days after which to clean up old backups
+backup_retention_days = 30
+
+# Path to the media store directory
+media_store_path = /var/lib/matrix-synapse/media
+
+# Path to the backup directory
+backup_directory = /var/backups/matrix
+
+[database]
+# Database backup settings
+backup_enabled = true
+backup_compression = true
+
+[notifications]
+# Email address for maintenance notifications (optional)
+email = admin@example.com
+
+# Enable notifications for maintenance tasks
+notifications_enabled = false

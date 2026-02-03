@@ -2,150 +2,117 @@
 
 A collection of scripts for maintaining Matrix servers, including purging remote images and other system maintenance tasks.
 
-## Scripts Included
+## Overview
 
-### 1. `purge_remote_images.py`
+These scripts are designed to help administrators maintain their Matrix Synapse servers by performing common maintenance tasks such as:
 
-A Python script to purge remote media files that are older than a specified number of days.
+- Purging old remote media files (images, videos, documents) that are older than a specified number of days
+- Cleaning up database entries
+- Managing media store storage
+- Creating backups
+- General system maintenance
 
-#### Features:
-- Purges remote media older than 90 days by default (configurable)
-- Dry-run mode to see what would be purged without actually purging
-- Error handling and logging
-- Works with Synapse homeservers
+## Prerequisites
 
-#### Requirements:
+Before using these scripts, you'll need:
+
+1. Administrative access to your Matrix Synapse server
+2. An admin access token for API operations
+3. Appropriate permissions to run system-level commands (for some scripts)
+
+## Installation
+
+Clone this repository to your Matrix server:
+
+```bash
+git clone https://github.com/sapphirered16/matrix-server-maintenance-scripts.git
+cd matrix-server-maintenance-scripts
+```
+
+## Scripts
+
+### 1. purge_remote_images.py
+
+A Python script that purges remote media files older than a specified number of days.
+
+#### Usage
+
+```bash
+python3 purge_remote_images.py --server-url https://your-matrix-server.com --access-token YOUR_ACCESS_TOKEN [--days-old 90] [--dry-run]
+```
+
+#### Options
+
+- `--server-url`: Your Matrix server URL (required)
+- `--access-token`: Admin access token for the server (required)
+- `--days-old`: Number of days old for media to be purged (default: 90)
+- `--dry-run`: Show what would be purged without actually purging
+
+#### Requirements
+
 - Python 3.7+
-- aiohttp library (`pip install aiohttp`)
+- `aiohttp` library (`pip install aiohttp`)
 
-#### Usage:
+### 2. matrix_maintenance.sh
+
+A bash script containing various maintenance tasks for Matrix servers.
+
+#### Usage
+
 ```bash
-python3 purge_remote_images.py --server-url https://your.matrix.server --access-token YOUR_ADMIN_ACCESS_TOKEN [--days-old 90] [--dry-run]
+sudo ./matrix_maintenance.sh --access-token YOUR_ACCESS_TOKEN [TASK]
 ```
 
-#### Example:
-```bash
-# Purge media older than 90 days
-python3 purge_remote_images.py --server-url https://matrix.example.com --access-token abc123def456
+#### Tasks
 
-# Dry run to see what would be purged
-python3 purge_remote_images.py --server-url https://matrix.example.com --access-token abc123def456 --dry-run
-```
+- `purge-remote-media`: Purge old remote media files
+- `cleanup-db`: Clean up database entries
+- `cleanup-media`: Clean up local media store
+- `cleanup-backups`: Clean up old backup files
+- `backup-db`: Create database backup
+- `restart`: Restart Matrix Synapse
+- `disk-usage`: Check disk usage
+- `all`: Run all maintenance tasks
 
-### 2. `matrix_maintenance.sh`
+#### Options
 
-A bash script with multiple maintenance functions for Matrix servers.
-
-#### Features:
-- Purge old remote media
-- Cleanup database entries
-- Cleanup local media store
-- Database backup
-- Cleanup old backups
-- Disk usage reporting
-- All-in-one maintenance task
-
-#### Requirements:
-- Bash shell
-- curl
-- PostgreSQL client (for database operations)
-- Matrix Synapse server running on localhost (configurable)
-
-#### Usage:
-```bash
-# Make script executable
-chmod +x matrix_maintenance.sh
-
-# Run specific task
-./matrix_maintenance.sh --access-token YOUR_ADMIN_ACCESS_TOKEN purge-remote-media
-
-# Run with custom days
-./matrix_maintenance.sh --access-token YOUR_ADMIN_ACCESS_TOKEN --days 60 cleanup-media
-
-# Run all maintenance tasks
-./matrix_maintenance.sh --access-token YOUR_ADMIN_ACCESS_TOKEN all
-```
-
-#### Available Tasks:
-- `purge-remote-media` - Purge old remote media files
-- `cleanup-db` - Clean up database entries
-- `cleanup-media` - Clean up local media store
-- `cleanup-backups` - Clean up old backup files
-- `backup-db` - Create database backup
-- `restart` - Restart Matrix Synapse
-- `disk-usage` - Check disk usage
-- `all` - Run all maintenance tasks
+- `-s, --server-url`: Matrix server URL (default: http://localhost:8008)
+- `-t, --access-token`: Admin access token (required for some tasks)
+- `-d, --days`: Days for retention (default: 90)
 
 ## Configuration
 
-### Access Token
-
-To perform administrative tasks on your Matrix server, you need an admin access token. To generate one:
-
-1. Log in to your Matrix server as an admin user
-2. Obtain the access token from your client or via the login API:
-```bash
-curl -X POST "https://your.matrix.server/_matrix/client/r0/login" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "type": "m.login.password",
-    "user": "admin_username",
-    "password": "admin_password"
-  }'
-```
-
-### Server URL
-
-Specify your Matrix server URL in the format `https://your.matrix.server` (without trailing slash).
-
-## Best Practices
-
-1. **Backup First**: Always backup your database before running maintenance scripts
-2. **Test in Staging**: Test scripts on a staging environment before running on production
-3. **Schedule Regularly**: Set up cron jobs to run maintenance regularly
-4. **Monitor Logs**: Check logs after running maintenance scripts
-5. **Retention Policy**: Adjust retention days based on your storage capacity and compliance requirements
-
-## Scheduling with Cron
-
-To run maintenance tasks automatically, add entries to your crontab:
-
-```bash
-# Edit crontab
-sudo crontab -e
-
-# Add these lines:
-# Daily at 2 AM: backup database
-0 2 * * * /path/to/matrix_maintenance.sh --access-token YOUR_TOKEN backup-db
-
-# Weekly on Sundays at 3 AM: run all maintenance tasks
-0 3 * * 0 /path/to/matrix_maintenance.sh --access-token YOUR_TOKEN all
-
-# Daily at 1 AM: purge remote media older than 90 days
-0 1 * * * /path/to/matrix_maintenance.sh --access-token YOUR_TOKEN purge-remote-media
-```
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Permission Denied**: Run with appropriate permissions or as root for system-level tasks
-2. **Invalid Access Token**: Verify your access token has admin privileges
-3. **Connection Refused**: Check that your Matrix server is running and accessible
-4. **Disk Space Issues**: Monitor disk usage before and after running cleanup tasks
-
-### Logs
-
-All scripts log to `/var/log/matrix-maintenance.log` by default. Check this file for detailed information about operations.
+Both scripts have default retention periods (90 days) that can be customized. You may need to adjust paths and settings based on your specific Matrix installation.
 
 ## Security Considerations
 
-1. Store access tokens securely and never commit them to version control
-2. Restrict file permissions on scripts containing credentials
-3. Use dedicated admin accounts for maintenance tasks
-4. Rotate access tokens regularly
-5. Limit network access to maintenance scripts
+- Store your access tokens securely and limit access to these scripts
+- Run the scripts with the minimum required privileges
+- Review the scripts before running them in production
+- Consider running in dry-run mode first to see what would be affected
+
+## Troubleshooting
+
+### Access Token Issues
+
+If you encounter authorization errors, verify that:
+
+1. Your access token is correct
+2. The user associated with the token has admin privileges
+3. The homeserver.yaml has the correct admin user configuration
+
+### Permission Issues
+
+Some operations require specific permissions. Make sure your admin user is properly configured in the homeserver.yaml file.
+
+### Network Issues
+
+Ensure the script can reach your Matrix server API endpoints.
 
 ## Contributing
 
-Feel free to submit issues or pull requests to improve these maintenance scripts.
+Feel free to submit issues and enhancement requests. Pull requests are also welcome.
+
+## License
+
+This project is released under the MIT License.
